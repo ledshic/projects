@@ -1,0 +1,103 @@
+---
+import { entries } from '../entries';
+import { site } from '../site';
+
+interface Props { locale: 'zh-CN' | 'en' }
+const { locale } = Astro.props;
+const en = locale === 'en';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const chinese = base + '/';
+const english = base + '/en/';
+const t = site[locale];
+const items = entries[locale];
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const spaces = en ? '/en/spaces/' : '/spaces/';
+---
+<!doctype html>
+<html lang={locale} data-theme={site.theme}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content={t.intro}>
+  <meta name="color-scheme" content={site.theme === 'lab' ? 'dark' : 'light'}>
+  <title>{site.name} · ledshic</title>
+  <link rel="icon" href={base + '/mark.svg'} type="image/svg+xml">
+  <link rel="canonical" href={absolute(en ? english : chinese)}>
+  <link rel="alternate" hreflang="zh-CN" href={absolute(chinese)}>
+  <link rel="alternate" hreflang="en" href={absolute(english)}>
+  <link rel="alternate" hreflang="x-default" href={absolute(chinese)}>
+</head>
+<body>
+  <header class="frame">
+    <a href={spaces} class="crumb"><span aria-hidden="true">← </span>{en ? 'Back to Spaces' : '返回空间'}</a>
+    <nav aria-label={en ? 'Language' : '语言'}>
+      <a href={english} lang="en" hreflang="en" aria-current={en ? 'page' : undefined}>EN</a>
+      <a href={chinese} lang="zh-CN" hreflang="zh-CN" aria-current={!en ? 'page' : undefined}>简中</a>
+    </nav>
+  </header>
+  <main class="frame">
+    <section class="hero" aria-labelledby="title">
+      <div class="intro">
+        <p class="label">LEDSHIC / {site.index}</p>
+        <h1 id="title">{site.name}</h1>
+        <p class="tagline">{t.heading}</p>
+        <p class="description">{t.intro}</p>
+      </div>
+      <div class="motif" aria-hidden="true">
+        {site.theme === 'lab' ? (
+          <svg viewBox="0 0 240 144" fill="none"><path d="M12 72H228M120 12V132" stroke="currentColor" opacity=".35" stroke-dasharray="4 5"/><path d="M12 96h42l26-48 20 58 23-79 23 53h27l13-18h42" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="123" cy="27" r="4" fill="currentColor"/><circle cx="228" cy="62" r="4" fill="currentColor"/></svg>
+        ) : (
+          <svg viewBox="0 0 240 144" fill="none"><rect x="29" y="20" width="182" height="104" rx="4" stroke="currentColor"/><path d="M29 45H211M120 45V124M44 62h51M44 73h38M44 105h64M134 99h62M134 109h35" stroke="currentColor" stroke-linecap="round"/><rect x="134" y="57" width="62" height="33" rx="2" fill="currentColor" opacity=".2"/><circle cx="44" cy="33" r="3" fill="currentColor"/></svg>
+        )}
+      </div>
+    </section>
+    <section class="index" aria-labelledby="index">
+      <h2 id="index">{t.list}</h2>
+      {items.length ? <ul class="entries" role="list">
+        {items.map(item => <li>
+          <h3>{item.name}</h3>
+          {item.status && <p class="label">{item.status}</p>}
+          <p>{item.description}</p>
+          {item.links?.map(link => <a class="item-link" href={link.url}>{link.label}</a>)}
+        </li>)}
+      </ul> : <p class="empty">{t.empty}</p>}
+    </section>
+  </main>
+  <footer class="frame">
+    <span>© ledshic</span>
+    <a href={`https://github.com/ledshic/${site.slug}`}>{en ? 'Source on GitHub' : '在 GitHub 看源码'}</a>
+  </footer>
+</body>
+</html>
+<style is:global>
+  :root{--bg:#f7f5ee;--surface:#eeeee4;--ink:#192c24;--muted:#3f574d;--border:#bfcabf;--accent:#235843;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;color-scheme:light}
+  :root[data-theme=lab]{--bg:#102022;--surface:#162c2c;--ink:#e3f3e9;--muted:#bad0c7;--border:#466460;--accent:#9fdfbc;color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+  a{color:inherit;text-underline-offset:.24em}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+  .frame{width:min(100% - 2rem,67rem);margin-inline:auto}
+  header,footer{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-block:1.15rem;font-size:.9rem}
+  header{border-bottom:1px solid var(--border)}
+  nav{display:flex;gap:.55rem;align-items:center}
+  nav a{padding:.22rem .45rem;text-decoration:none;white-space:nowrap}
+  nav a[aria-current=page]{background:var(--surface);font-weight:700;border-radius:4px;text-decoration:underline}
+  .crumb{color:var(--accent);font-weight:650}
+  .hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:clamp(1.4rem,6vw,5rem);padding-block:clamp(2.2rem,8vw,6rem)}
+  .label{color:var(--accent);font:650 .83rem/1.6 var(--mono);letter-spacing:.08em}
+  h1,h2,h3,p{margin:0}h1{font-size:clamp(3.2rem,9.5vw,7rem);line-height:1.06;letter-spacing:-.065em;margin:.2em 0 .16em}
+  [data-theme=portfolio] h1{font-family:Georgia,"Times New Roman",serif}
+  .tagline{font-size:clamp(1.22rem,3vw,1.8rem);font-weight:650}
+  .description{color:var(--muted);max-width:38ch;margin-top:.65rem;font-size:1.08rem}
+  .motif{color:var(--accent);background:var(--surface);border:1px solid var(--border);border-radius:.5rem;padding:clamp(.8rem,3vw,2rem)}
+  .motif svg{display:block;width:100%;height:auto}
+  .index{border-top:1px solid var(--border);padding-block:1.5rem 2.4rem}
+  .index h2{font-size:clamp(1.35rem,4vw,2rem)}
+  .empty{color:var(--muted);margin-top:.75rem}
+  .entries{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem}
+  .entries li{border:1px solid var(--border);background:var(--surface);padding:1rem;border-radius:.35rem}
+  .entries li p{margin-block:.25rem .5rem}
+  .item-link{display:inline-block;margin-inline-end:1rem;color:var(--accent)}
+  footer{border-top:1px solid var(--border);color:var(--muted)}
+  @media(max-width:660px){.hero{grid-template-columns:1fr}.motif{width:min(100%,25rem)}}
+</style>
